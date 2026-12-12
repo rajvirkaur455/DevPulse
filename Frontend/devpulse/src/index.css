@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   DevPulse design tokens (Phase 1)
+   Dark-first, neutral surfaces, one accent. Utilities generated from
+   these: bg-canvas, bg-surface, bg-raised, border-line, text-fg,
+   text-fg-muted, text-fg-subtle, bg-accent, rounded-card, etc.
+------------------------------------------------------------------- */
+@theme {
+  --color-canvas: #08090a;
+  --color-surface: #0e0f11;
+  --color-raised: #16171a;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.13);
+
+  --color-fg: #ededef;
+  --color-fg-muted: #a1a1aa;
+  --color-fg-subtle: #8a8a94;
+
+  --color-accent: #5e6ad2;
+  --color-accent-hover: #6e79e0;
+  --color-accent-fg: #8b93ff;
+
+  --color-success: #3fb950;
+  --color-warning: #d29922;
+  --color-danger: #f85149;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    monospace;
+
+  --animate-enter: enter 180ms ease-out both;
+  --animate-pop: pop 140ms ease-out both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.97); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.45; }
+    50%      { opacity: 1; }
+  }
+}
+
+/* Base ---------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-raised: #f0f1f4;
+  --color-line: rgb(15 23 42 / 0.10);
+  --color-line-strong: rgb(15 23 42 / 0.18);
+  --color-fg: #18181b;
+  --color-fg-muted: #52525b;
+  --color-fg-subtle: #71717a;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--color-canvas);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(94 106 210 / 0.35);
+}
+
+/* Visible keyboard focus everywhere; mouse clicks stay clean. */
+:focus-visible {
+  outline: 2px solid var(--color-accent-fg);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion: kill transitions and decorative animation.
+   Spinners keep a slow rotation so loading is still perceivable. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+
+/* User-selectable compact dashboard spacing */
+[data-density="compact"] main { gap: 0.85rem; }
+[data-density="compact"] main > section { margin-block: 0.85rem; }
