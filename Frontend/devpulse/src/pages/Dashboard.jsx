@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Clock, Code2, GitFork, Star, Users } from "lucide-react";
+import { Clock, Code2, GitFork, Star, Users, Trophy } from "lucide-react";
 
 import { getGitHubData } from "../api/githubApi";
 import { getCodeforcesData } from "../api/codeforcesApi";
@@ -22,6 +22,7 @@ import Achievements from "./Achievements";
 import ActivityCenter from "./ActivityCenter";
 import Settings from "./Settings";
 import ProfileManagement from "./ProfileManagement";
+import { getAchievementSummary } from "../lib/achievements";
 
 export default function Dashboard({ user, page = "overview", onNavigate = () => {}, onUserUpdate = () => {}, onLogout = () => {} }) {
   // GITHUB STATES
@@ -174,6 +175,7 @@ export default function Dashboard({ user, page = "overview", onNavigate = () => 
   const topRepo = [...repoList].sort((a, b) => b.stars - a.stars)[0];
   const lastUpdated = repoList.reduce((m, r) => (r.updatedAt > m ? r.updatedAt : m), "");
   const languageCount = Object.keys(analytics?.languages || {}).length;
+  const achievementSummary = getAchievementSummary(githubData, codeforcesData);
 
   return (
     <div data-density={compact ? "compact" : "comfortable"} className="min-h-screen bg-canvas text-fg">
@@ -212,13 +214,20 @@ export default function Dashboard({ user, page = "overview", onNavigate = () => 
               <h2 className="text-sm font-medium">GitHub overview</h2>
               {githubData && <Badge tone="live" dot>Live data</Badge>}
             </div>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-7">
               <StatCard label="Repositories" value={analytics?.totalRepositories} icon={GitFork} loading={loading} hint={repoList.length ? `${originals} original, ${repoList.length - originals} forks` : "Public"} />
               <StatCard label="Total stars" value={analytics?.totalStars} icon={Star} loading={loading} hint={topRepo?.stars ? `Top: ${topRepo.name}` : "Across recent 100 repos"} />
               <StatCard label="Forks received" value={githubData ? forksReceived : undefined} icon={GitFork} loading={loading} hint="Across fetched repos" />
               <StatCard label="Followers" value={profile?.followers} icon={Users} loading={loading} hint={profile && `Following ${profile.following}`} />
               <StatCard label="Languages" value={githubData ? languageCount : undefined} icon={Code2} loading={loading} hint={topLanguage && `Mostly ${topLanguage}`} />
               <StatCard label="Last updated" value={lastUpdated ? timeAgo(lastUpdated) : undefined} icon={Clock} loading={loading} hint="Most recent repo activity" />
+              <StatCard
+                label="Achievement completion"
+                value={githubData ? `${achievementSummary.githubPercentage}%` : undefined}
+                icon={Trophy}
+                loading={loading}
+                hint={githubData ? `${achievementSummary.githubUnlocked.length} of 4 GitHub achievements` : "GitHub milestones"}
+              />
             </div>          </section>
 
           <section id="repositories" className="grid gap-4 xl:grid-cols-3">
